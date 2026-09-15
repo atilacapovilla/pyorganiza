@@ -13,7 +13,7 @@ class SubjectList(LoginRequiredMixin, ListView):
     model = Subject
     context_object_name = "subjects"
     template_name = "subject/subject_list.html"
-    paginate_by = 20
+    paginate_by = 10
 
     def get_queryset(self):
         subjects = Subject.objects.filter(user=self.request.user)

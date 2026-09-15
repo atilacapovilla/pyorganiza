@@ -14,7 +14,7 @@ class CourseList(LoginRequiredMixin, ListView):
     model = Course
     context_object_name = "courses"
     template_name = "course/course_list.html"
-    paginate_by = 20
+    paginate_by = 10
 
     def get_queryset(self):
         courses = Course.objects.filter(user=self.request.user)

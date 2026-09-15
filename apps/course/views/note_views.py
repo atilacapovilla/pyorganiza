@@ -23,7 +23,7 @@ class NoteList(LoginRequiredMixin, ListView):
     model = Note
     context_object_name = "notes"
     template_name = "note/note_list.html"
-    paginate_by = 12
+    paginate_by = 10
 
     def get_queryset(self):
         notes = Note.objects.filter(
@@ -56,7 +56,6 @@ class NoteCreate(LoginRequiredMixin, CreateView):
     model = Note
     template_name = "note/note_form.html"
     form_class = NoteForm
-    paginate_by = 10
 
     def get_initial(self):
         initial = {}
