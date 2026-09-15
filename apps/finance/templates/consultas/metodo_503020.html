@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PyOrganiza - Método 50/30/20{% endblock title %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-12 col-xxl-12">
+
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="bi bi-pie-chart text-primary fs-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="h4 fw-bold mb-0">Método 50/30/20</h1>
+                        <p class="text-muted small mb-0">Comparativo entre o previsto e o realizado no mês</p>
+                    </div>
+                </div>
+                <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left"></i> Voltar ao dashboard
+                </a>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body pt-3 pb-4">
+                    <h6 class="text-uppercase text-muted small fw-bold ls-1 mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-funnel"></i> Filtrar
+                    </h6>
+                    {% include "components/_period_filter.html" with button_label="Consultar" %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span class="fw-semibold">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        <span class="text-primary">{{ selected_month_name }}/{{ selected_year }}</span>
+                    </span>
+                    <span class="small">
+                        Rendimento mensal:
+                        <strong class="text-success">R$ {{ finance_method.total_incomes|floatformat:2 }}</strong>
+                    </span>
+                </div>
+                <div class="card-body pt-3 pb-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-muted small fw-semibold text-uppercase ls-1">Tipo de despesa</th>
+                                    <th class="text-muted small fw-semibold text-uppercase ls-1 text-end">Realizado (R$)</th>
+                                    <th class="text-muted small fw-semibold text-uppercase ls-1 text-end">Previsto (R$)</th>
+                                    <th class="text-muted small fw-semibold text-uppercase ls-1 text-end">Desvio (R$)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="border-top-0">
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">50%</span> · Necessidades
+                                    </td>
+                                    <td class="text-end">{{ finance_method.expenses_essentials|floatformat:2 }}</td>
+                                    <td class="text-end">{{ finance_method.essentials_provided|floatformat:2 }}</td>
+                                    <td class="text-end fw-semibold {% if finance_method.essential_deviation < 0 %}text-danger{% else %}text-success{% endif %}">
+                                        {{ finance_method.essential_deviation|floatformat:2 }}
+                                        {% if finance_method.essential_deviation < 0 %}
+                                        <i class="bi bi-exclamation-circle-fill text-danger"></i>
+                                        {% else %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">30%</span> · Desejos
+                                    </td>
+                                    <td class="text-end">{{ finance_method.expenses_superfluous|floatformat:2 }}</td>
+                                    <td class="text-end">{{ finance_method.superfluous_provided|floatformat:2 }}</td>
+                                    <td class="text-end fw-semibold {% if finance_method.superfluous_deviation < 0 %}text-danger{% else %}text-success{% endif %}">
+                                        {{ finance_method.superfluous_deviation|floatformat:2 }}
+                                        {% if finance_method.superfluous_deviation < 0 %}
+                                        <i class="bi bi-exclamation-circle-fill text-danger"></i>
+                                        {% else %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">20%</span> · Poupança / Investimentos
+                                    </td>
+                                    <td class="text-end">{{ finance_method.reserves|floatformat:2 }}</td>
+                                    <td class="text-end">{{ finance_method.reserves_provided|floatformat:2 }}</td>
+                                    <td class="text-end fw-semibold {% if finance_method.reserves_deviation < 0 %}text-danger{% else %}text-success{% endif %}">
+                                        {{ finance_method.reserves_deviation|floatformat:2 }}
+                                        {% if finance_method.reserves_deviation < 0 %}
+                                        <i class="bi bi-exclamation-circle-fill text-danger"></i>
+                                        {% else %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

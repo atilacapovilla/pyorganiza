@@ -1,4 +1,3 @@
-import json
 import re
 from datetime import date
 
@@ -27,26 +26,6 @@ def dashboard(request):
         colors_non_essential,
     ) = finance_grafics.get_finance_expense_month(request, month, year)
 
-    labels_year, data_expenses_year, data_incomes_year = (
-        finance_grafics.get_finance_incomes_expense_year(request, year)
-    )
-
-    finance_balance = finance_metrics.get_finance_balance(
-        request, month, year
-    )
-
-    finance_accounts_balance = finance_metrics.get_finance_accounts_balance(request)
-
-    total_balance = finance_accounts_balance["balance_total"]
-
-    finance_pendents = finance_metrics.get_finance_pendents(total_balance, request)
-
-    finance_method = finance_metrics.get_finance_method(request, month, year)
-
-    finance_last_months = finance_metrics.get_finance_last_months(request, month, year)
-
-    finance_indicators = finance_metrics.get_finance_indicators(request.user)
-
     (
         labels_fixed,
         data_fixed,
@@ -56,6 +35,23 @@ def dashboard(request):
         colors_variable,
     ) = finance_grafics.get_finance_expense_spending_type(request, month, year)
 
+    labels_year, data_expenses_year, data_incomes_year = (
+        finance_grafics.get_finance_incomes_expense_year(request, year)
+    )
+
+    finance_balance = finance_metrics.get_finance_balance(request, month, year)
+    balance = finance_balance["balance"]
+    if balance > 0:
+        finance_balance["tone"] = "success"
+    elif balance < 0:
+        finance_balance["tone"] = "danger"
+    else:
+        finance_balance["tone"] = "secondary"
+
+    finance_accounts_balance = finance_metrics.get_finance_accounts_balance(request)
+
+    finance_indicators = finance_metrics.get_finance_indicators(request.user)
+
     months_list = [
         (1, "Janeiro"), (2, "Fevereiro"), (3, "Março"), (4, "Abril"),
         (5, "Maio"), (6, "Junho"), (7, "Julho"), (8, "Agosto"),
@@ -64,28 +60,39 @@ def dashboard(request):
 
     year_range = range(today.year - 5, today.year + 2)
 
+    chart_data = {
+        "essential": {
+            "labels": labels_essential,
+            "data": data_essential,
+            "colors": colors_essential,
+        },
+        "nonEssential": {
+            "labels": labels_non_essential,
+            "data": data_non_essential,
+            "colors": colors_non_essential,
+        },
+        "fixed": {
+            "labels": labels_fixed,
+            "data": data_fixed,
+            "colors": colors_fixed,
+        },
+        "variable": {
+            "labels": labels_variable,
+            "data": data_variable,
+            "colors": colors_variable,
+        },
+        "year": {
+            "labels": labels_year,
+            "expenses": data_expenses_year,
+            "incomes": data_incomes_year,
+        },
+    }
+
     context = {
         "finance_balance": finance_balance,
-        "labels_essential": json.dumps(labels_essential),
-        "data_essential": json.dumps(data_essential),
-        "colors_essential": json.dumps(colors_essential),
-        "labels_non_essential": json.dumps(labels_non_essential),
-        "data_non_essential": json.dumps(data_non_essential),
-        "colors_non_essential": json.dumps(colors_non_essential),
-        "labels_fixed": json.dumps(labels_fixed),
-        "data_fixed": json.dumps(data_fixed),
-        "colors_fixed": json.dumps(colors_fixed),
-        "labels_variable": json.dumps(labels_variable),
-        "data_variable": json.dumps(data_variable),
-        "colors_variable": json.dumps(colors_variable),
-        "labels_year": json.dumps(labels_year),
-        "data_expenses_year": json.dumps(data_expenses_year),
-        "data_incomes_year": json.dumps(data_incomes_year),
         "finance_accounts_balance": finance_accounts_balance,
-        "finance_pendents": finance_pendents,
-        "finance_method": finance_method,
-        "finance_last_months": finance_last_months,
         "finance_indicators": finance_indicators,
+        "chart_data": chart_data,
         "selected_month": month,
         "selected_year": year,
         "months": months_list,

@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PyOrganiza - Fluxo de Caixa{% endblock title %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-12 col-xxl-12">
+
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="bi bi-cash-stack text-primary fs-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="h4 fw-bold mb-0">Fluxo de Caixa</h1>
+                        <p class="text-muted small mb-0">Saldos das contas e movimentos futuros</p>
+                    </div>
+                </div>
+                <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left"></i> Voltar ao dashboard
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <i class="bi bi-wallet2 me-1"></i>
+                            Saldo em conta corrente e dinheiro
+                        </div>
+                        <div class="card-body">
+                            {% if finance_accounts_balance.accounts %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Conta</th>
+                                            <th scope="col">Tipo</th>
+                                            <th scope="col" class="text-end">Saldo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for account in finance_accounts_balance.accounts %}
+                                        <tr>
+                                            <td>{{ account.name }}</td>
+                                            <td>{{ account.get_type_display }}</td>
+                                            {% if account.current_balance == 0 %}
+                                            <td class="text-end">{{ account.current_balance|floatformat:2 }}</td>
+                                            {% elif account.current_balance > 0 %}
+                                            <td class="text-end text-success">{{ account.current_balance|floatformat:2 }}</td>
+                                            {% else %}
+                                            <td class="text-end text-danger">{{ account.current_balance|floatformat:2 }}</td>
+                                            {% endif %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted mb-0">Não existe conta cadastrada.</p>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer d-flex justify-content-between fw-bold">
+                            <span>Saldo</span>
+                            <span class="{% if finance_accounts_balance.balance_total > 0 %}text-success{% else %}text-danger{% endif %}">
+                                R$ {{ finance_accounts_balance.balance_total|floatformat:2 }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header">
+                            <i class="bi bi-credit-card me-1"></i>
+                            Saldo em outras contas
+                        </div>
+                        <div class="card-body">
+                            {% if finance_accounts_balance.cards_other or finance_accounts_balance.accounts_other %}
+                                {% if finance_accounts_balance.cards_other %}
+                                <h6 class="text-muted small fw-bold text-uppercase mb-2">Cartões de crédito (por vencimento)</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Vencimento</th>
+                                                <th scope="col" class="text-end">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for card in finance_accounts_balance.cards_other %}
+                                            <tr>
+                                                <td>{{ card.due_date|date:'d/m/Y' }}</td>
+                                                <td class="text-end text-danger">{{ card.total|floatformat:2 }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="fw-bold">
+                                                <td>Total em aberto</td>
+                                                <td class="text-end text-danger">{{ finance_accounts_balance.cards_balance_total|floatformat:2 }}</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                                {% endif %}
+
+                                {% if finance_accounts_balance.accounts_other %}
+                                <h6 class="text-muted small fw-bold text-uppercase mb-2 mt-3">Contas e investimentos</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Conta</th>
+                                                <th scope="col">Tipo</th>
+                                                <th scope="col" class="text-end">Saldo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for account in finance_accounts_balance.accounts_other %}
+                                            <tr>
+                                                <td>{{ account.name }}</td>
+                                                <td>{{ account.get_type_display }}</td>
+                                                {% if account.current_balance == 0 %}
+                                                <td class="text-end">{{ account.current_balance|floatformat:2 }}</td>
+                                                {% elif account.current_balance > 0 %}
+                                                <td class="text-end text-success">{{ account.current_balance|floatformat:2 }}</td>
+                                                {% else %}
+                                                <td class="text-end text-danger">{{ account.current_balance|floatformat:2 }}</td>
+                                                {% endif %}
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                            <p class="text-muted mb-0">Não existe conta cadastrada.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <i class="bi bi-graph-up-arrow me-1"></i>
+                    Fluxo de caixa
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Vencimento</th>
+                                    <th scope="col" class="text-end">Débito</th>
+                                    <th scope="col" class="text-end">Crédito</th>
+                                    <th scope="col" class="text-end">Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="3" class="fw-bold">Saldo disponível atual</td>
+                                    {% if finance_accounts_balance.balance_total == 0 %}
+                                    <td class="text-end">{{ finance_accounts_balance.balance_total|floatformat:2 }}</td>
+                                    {% elif finance_accounts_balance.balance_total > 0 %}
+                                    <td class="text-end text-success">{{ finance_accounts_balance.balance_total|floatformat:2 }}</td>
+                                    {% else %}
+                                    <td class="text-end text-danger">{{ finance_accounts_balance.balance_total|floatformat:2 }}</td>
+                                    {% endif %}
+                                </tr>
+                                {% for group in finance_pendents.cash_flow_groups %}
+                                <tr>
+                                    <td>{{ group.due_date|date:'d/m/Y' }}</td>
+                                    <td class="text-end text-danger">{{ group.debit|floatformat:2 }}</td>
+                                    <td class="text-end text-success">{{ group.credit|floatformat:2 }}</td>
+                                    <td class="text-end {% if group.balance > 0 %}text-success{% elif group.balance < 0 %}text-danger{% endif %}">
+                                        {{ group.balance|floatformat:2 }}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-muted">Nenhum movimento pendente.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

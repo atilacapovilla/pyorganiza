@@ -1,0 +1,68 @@
+<div class="row g-4">
+    <div class="col-12 col-lg-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <span class="text-muted small text-uppercase fw-semibold">Reserva de emergência</span>
+                    <span class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                        <i class="bi bi-shield-check"></i>
+                    </span>
+                </div>
+                <div class="h3 fw-bold mt-2 mb-1">
+                    {% if finance_indicators.reserve_months is not None %}
+                    {{ finance_indicators.reserve_months|floatformat:1 }}
+                    <small class="fs-6 text-secondary">meses</small>
+                    {% else %}
+                    <small class="fs-6 text-secondary">Indisponível</small>
+                    {% endif %}
+                </div>
+                {% if finance_indicators.reserve_months is not None %}
+                <div class="progress mb-2" style="height: 8px;">
+                    <div class="progress-bar bg-success" style="width: {% widthratio finance_indicators.reserve_months 6 100 %}%;"></div>
+                </div>
+                <small class="text-secondary">Meta: 6 meses · Reserva R$ {{ finance_indicators.reserve_value|floatformat:2 }}</small>
+                {% else %}
+                <small class="text-secondary">Reserva R$ {{ finance_indicators.reserve_value|floatformat:2 }}</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <span class="text-muted small text-uppercase fw-semibold">Patrimônio líquido</span>
+                    <span class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                        <i class="bi bi-bank"></i>
+                    </span>
+                </div>
+                <div class="h3 fw-bold mt-2 mb-1">R$ {{ finance_indicators.net_worth|floatformat:2 }}</div>
+                <small class="text-secondary">
+                    Ativos R$ {{ finance_indicators.assets_value|floatformat:2 }}
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <span class="text-muted small text-uppercase fw-semibold">Liquidez disponível</span>
+                    <span class="rounded-3 bg-info-subtle text-info d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                        <i class="bi bi-cash-stack"></i>
+                    </span>
+                </div>
+                <div class="h3 fw-bold mt-2 mb-1">R$ {{ finance_indicators.liquidity_value|floatformat:2 }}</div>
+                <small class="text-secondary">Recursos de acesso imediato</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-end mt-3">
+    <a class="small text-decoration-none" href="{% url 'consulta-despesas-essenciais' %}">
+        Ver detalhes dos indicadores <i class="bi bi-arrow-right"></i>
+    </a>
+</div>

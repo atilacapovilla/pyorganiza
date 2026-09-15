@@ -1,0 +1,26 @@
+<form method="get" class="row g-3 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label text-muted small fw-semibold text-uppercase ls-1">Mês</label>
+        <select name="month" class="form-select bg-light">
+            {% for m in months %}
+            <option value="{{ m.0 }}" {% if m.0 == selected_month %}selected{% endif %}>{{ m.1 }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label text-muted small fw-semibold text-uppercase ls-1">Ano</label>
+        <select name="year" class="form-select bg-light">
+            {% for y in year_range %}
+            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary d-inline-flex align-items-center gap-2 px-4 py-2">
+            <i class="bi bi-search"></i> {{ button_label|default:"Consultar" }}
+        </button>
+        <a href="{{ clear_url|default:request.path }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-4 py-2">
+            <i class="bi bi-x-lg"></i> Limpar
+        </a>
+    </div>
+</form>

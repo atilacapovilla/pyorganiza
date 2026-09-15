@@ -1,0 +1,85 @@
+<div class="row g-3 mb-4">
+    <div class="col-xl-4 col-md-6">
+        <div class="card h-100 shadow-sm" style="border-left: 4px solid var(--bs-success);">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <span class="text-muted small text-uppercase fw-semibold">Receitas</span>
+                    <i class="bi bi-arrow-down-circle text-success"></i>
+                </div>
+                <div class="h4 fw-bold mb-1">R$ {{ finance_balance.incomes|floatformat:2 }}</div>
+                {% if finance_balance.prev_incomes %}
+                <small class="text-success">
+                    <i class="bi bi-arrow-{% if finance_balance.incomes_change >= 0 %}up{% else %}down{% endif %}"></i>
+                    {{ finance_balance.incomes_change_abs|floatformat:2 }}% vs. mês anterior
+                </small>
+                {% else %}
+                <small class="text-muted">
+                    <i class="bi bi-dash-circle"></i> Sem receitas no mês anterior.
+                </small>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a class="small text-success text-decoration-none"
+                   href="{% url 'consulta-ultimos-meses' %}?month={{ selected_month }}&year={{ selected_year }}">
+                    Detalhes <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+        <div class="card h-100 shadow-sm" style="border-left: 4px solid var(--bs-danger);">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <span class="text-muted small text-uppercase fw-semibold">Despesas</span>
+                    <i class="bi bi-arrow-up-circle text-danger"></i>
+                </div>
+                <div class="h4 fw-bold mb-1">R$ {{ finance_balance.expenses|floatformat:2 }}</div>
+                {% if finance_balance.prev_expenses %}
+                <small class="text-danger">
+                    <i class="bi bi-arrow-{% if finance_balance.expenses_change > 0 %}up{% else %}down{% endif %}"></i>
+                    {{ finance_balance.expenses_change_abs|floatformat:2 }}% vs. mês anterior
+                </small>
+                {% else %}
+                <small class="text-muted">
+                    <i class="bi bi-dash-circle"></i> Sem despesas no mês anterior.
+                </small>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a class="small text-danger text-decoration-none"
+                   href="{% url 'consulta-ultimos-meses' %}?month={{ selected_month }}&year={{ selected_year }}">
+                    Detalhes <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+        <div class="card h-100 shadow-sm" style="border-left: 4px solid var(--bs-{{ finance_balance.tone }});">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between">
+                    <span class="text-muted small text-uppercase fw-semibold">Saldo</span>
+                    <i class="bi bi-wallet2 text-{{ finance_balance.tone }}"></i>
+                </div>
+                <div class="h4 fw-bold mb-1">R$ {{ finance_balance.balance|floatformat:2 }}</div>
+                {% if finance_balance.prev_balance %}
+                <small class="text-{{ finance_balance.tone }}">
+                    <i class="bi bi-arrow-{% if finance_balance.balance_change >= 0 %}up{% else %}down{% endif %}"></i>
+                    {{ finance_balance.balance_change_abs|floatformat:2 }}% vs. mês anterior
+                </small>
+                {% else %}
+                <small class="text-muted">
+                    <i class="bi bi-dash-circle"></i> Sem saldo no mês anterior.
+                </small>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a class="small text-{{ finance_balance.tone }} text-decoration-none"
+                   href="{% url 'consulta-ultimos-meses' %}?month={{ selected_month }}&year={{ selected_year }}">
+                    Detalhes <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
