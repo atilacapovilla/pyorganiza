@@ -5,6 +5,11 @@
 SGP - {% if note %}Alteração de {% else %}Nova {% endif %} Anotação
 {% endblock title %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+{% endblock extra_css %}
+
 {% block content %}
 {% load crispy_forms_tags %}
 
@@ -93,100 +98,18 @@ SGP - {% if note %}Alteração de {% else %}Nova {% endif %} Anotação
 </div>
 
 {% endblock content %}
-{% comment %} {% extends 'base.html' %}
-{% load static %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.js"></script>
+<script>
+    const contentField = document.getElementById("id_content");
 
-{% block title %}{% if note %}Alteração de {% else %}Nova {% endif %} Anotação{% endblock title %}
-
-{% block extra_css %}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css"/>
-    <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
-{% endblock extra_css %}
-
-{% block content %}
-{% load crispy_forms_tags %}
-
-<div class="row justify-content-center">
-    <div class="col-12 col-md-12 col-lg-12">
-        <!-- Card header / contexto -->
-        <div class="card shadow p-2 mb-4">
-            <div class="card-body p-2 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-3">
-                <div>
-                    <h1 class="h4 mb-1 title-aqua">
-                    {% if note %}Alterar Anotação{% else %}Nova Anotação{% endif %}
-                    </h1>
-                    <div class="text-body-secondary">
-                    {% if course %}
-                        Atualize as informações do curso e salve as alterações.
-                    {% else %}
-                        Preencha os dados para criar um novo curso.
-                    {% endif %}
-                    </div>
-                </div>
-                </div>
-
-                <a href="{% url 'note-detail' note.id %}" class="btn btn-outline-secondary px-4">
-                    <i class="bi bi-arrow-left me-2"></i>
-                    Voltar para os detalhes
-                </a>
-            </div>
-        </div>
-
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    <div class="row">
-                        <div class="col-md-10">
-                            <div class="form-group">
-                                {{ form.title| as_crispy_field }}
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="form-group">
-                                {{ form.order| as_crispy_field }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                {{ form.content| as_crispy_field  }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                {{ form.active| as_crispy_field }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-grid gap-2 d-md-block mt-4">
-                        <button type="submit" class="btn btn-outline-primary">
-                            <i class="bi bi-save me-2"></i>
-                            Salvar
-                        </button>
-                        <a href="{% url 'note-detail' note.id %}" class="btn btn-outline-secondary ms-md-2">
-                            <i class="bi bi-x-lg me-2"></i>
-                            Cancelar
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-{% endblock %}
-
-
-{% block scripts %}
-    <script>
-        const easymde = new EasyMDE({
-            element: document.getElementById('id_content'),
+    if (contentField) {
+        new EasyMDE({
+            element: contentField,
+            minHeight: "300px",
+            spellChecker: false,
+            placeholder: "Escreva sua anotação em Markdown...",
         });
-    </script> 
-{% endblock scripts %} {% endcomment %}
+    }
+</script>
+{% endblock extra_js %}

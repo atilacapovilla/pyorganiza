@@ -12,9 +12,9 @@
 
 <body>
 <div class="header">
-    <h1>Curso : {{ note.course }}</h1>
-    <h2>Anotação : # {{note.order}} - {{ note.title }}</h2>
-    <p class="small">PyOrganiza - Sistema de Gestão Financeira</p>
+    <h1>{{ note.course }}</h1>
+    <h2># {{note.order}} - {{ note.title }}</h2>
+    {% comment %} <p class="small">PyOrganiza - Sistema de Gestão Financeira</p> {% endcomment %}
 </div>
 
 <div class="header-flex">
