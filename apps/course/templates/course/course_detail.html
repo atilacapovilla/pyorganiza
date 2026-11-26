@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ course.title }} - PyOrganiza{% endblock title %}
+
+{% block extra_css %}
+<style>
+    .course-note-handle { cursor: grab; touch-action: none; color: inherit; }
+    .course-note-handle:active { cursor: grabbing; }
+    .course-note-ghost { opacity: .35; }
+    .course-note-link { color: inherit; text-decoration: none; }
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+    <nav class="page-breadcrumb" aria-label="breadcrumb">
+        <a href="{% url 'courses' %}"><i class="bi bi-journal-bookmark me-1"></i>Cursos</a>
+        <span class="sep">/</span>
+        <span class="current">{{ course.title }}</span>
+    </nav>
+
+    <div class="page-head">
+        <div class="page-head-main">
+            <div>
+                <p class="page-eyebrow">Curso</p>
+                <h1 class="page-title">{{ course.title }}</h1>
+                <p class="page-subtitle">{{ course.description|default:"Sem descrição cadastrada." }}</p>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <span class="chip"><i class="bi bi-tag"></i>{{ course.subject.title }}</span>
+                    {% if course.active %}
+                    <span class="badge bg-success bg-opacity-10 text-success">Ativo</span>
+                    {% else %}
+                    <span class="badge bg-warning bg-opacity-10 text-warning">Arquivado</span>
+                    {% endif %}
+                    <span class="text-muted small">
+                        <i class="bi bi-journal-text me-1"></i>{{ notes|length }} anota{{ notes|length|pluralize:"ção,ções" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'note-create' %}?course={{ course.id }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Nova anotação
+            </a>
+            <a href="{% url 'course-update' course.id %}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil me-1"></i>Editar curso
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Anotações -->
+        <div class="col-lg-4">
+            <div class="card course-notes-panel">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-journal-text"></i>Anotações
+                    </span>
+                    <span class="badge bg-primary bg-opacity-10 text-primary">{{ notes|length }}</span>
+                </div>
+
+                <div class="list-group list-group-flush course-note-list" id="course-note-list"
+                    data-reorder-url="{% url 'note-reorder' course.id %}">
+                    {% for note in notes %}
+                    <div data-id="{{ note.id }}"
+                        class="list-group-item list-group-item-action course-note-item {% if selected_note.id == note.id %}active{% endif %}">
+                        <button type="button" class="btn btn-sm p-0 border-0 course-note-handle"
+                            aria-label="Reordenar {{ note.title }}" title="Arraste para reordenar ou use as setas para cima e para baixo">
+                            <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                        </button>
+                        <a href="{% url 'course-detail' course.id %}?note={{ note.id }}"
+                            class="course-note-link d-flex align-items-center gap-2 flex-grow-1 min-width-0">
+                        <span class="course-note-order">#{{ note.order }}</span>
+                        <span class="min-width-0 flex-grow-1">
+                            <span class="course-note-title d-block text-truncate">{{ note.title }}</span>
+                            <span class="course-note-meta">{{ note.updated_at|date:"d/m/Y H:i" }}</span>
+                        </span>
+                        <i class="bi bi-chevron-right chevron"></i>
+                        </a>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4 px-3">
+                        <p class="text-muted small mb-0">Nenhuma anotação ainda.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="card-footer">
+                    <p id="note-order-status" class="small text-muted mb-2" role="status" aria-live="polite" hidden></p>
+                    <a href="{% url 'note-create' %}?course={{ course.id }}" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i>Nova anotação
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leitura da anotação -->
+        <div class="col-lg-8">
+            {% if selected_note %}
+            <article class="card note-view h-100">
+                <div class="card-body p-4 p-xl-5">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <span class="text-muted small">
+                            Atualizada em {{ selected_note.updated_at|date:"d/m/Y, H:i" }} · Ordem <span id="selected-note-order" data-note-id="{{ selected_note.id }}">{{ selected_note.order }}</span>
+                        </span>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'note-update' selected_note.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil me-1"></i>Editar anotação
+                            </a>
+                            <a href="{% url 'note_report' selected_note.id %}" target="_blank" rel="noopener noreferrer"
+                                class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-printer me-1"></i>Imprimir
+                            </a>
+                            <a href="{% url 'note-delete' selected_note.id %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Excluir
+                            </a>
+                        </div>
+                    </div>
+
+                    <h2 class="note-view-title">{{ selected_note.title }}</h2>
+                    <hr style="border-color: var(--ui-border); opacity: 1;">
+
+                    <div class="note-content">
+                        {{ selected_note.formatted_content|safe }}
+                    </div>
+                </div>
+            </article>
+            {% else %}
+            <div class="card note-empty h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center text-center py-5 px-4">
+                    <p class="page-eyebrow mb-1">Escreva, aprenda, revise</p>
+                    <h2 class="h4 fw-bold mb-2">Qual ideia vamos revisitar?</h2>
+                    <p class="text-muted mb-4">Selecione uma anotação na lista ao lado para ler ou editar.</p>
+                    <a href="{% url 'note-create' %}?course={{ course.id }}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Criar anotação
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+        <form method="post" action="{% url 'course-archive' course.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary">
+                <i class="bi bi-archive me-1"></i>{% if course.active %}Arquivar curso{% else %}Reativar curso{% endif %}
+            </button>
+        </form>
+        <a href="{% url 'course-delete' course.id %}" class="btn btn-outline-danger">
+            <i class="bi bi-trash me-1"></i>Excluir curso
+        </a>
+    </div>
+</div>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script src="{% static 'js/note_reorder.js' %}"></script>
+{% endblock extra_js %}

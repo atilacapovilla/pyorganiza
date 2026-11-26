@@ -5,25 +5,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}PyOrganiza{% endblock title %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}" />
   <link rel="stylesheet" href="{% static 'css/bootstrap-icons.css' %}">
   <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  {% include "partials/_ui.html" %}
   {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-light">
-  <div class="container py-5">
-    <div class="row justify-content-center">
-      <div class="col-md-6 col-lg-5">
-        <div class="text-center mb-4">
-          <i class="bi bi-boxes logo-aqua" style="font-size: 2.5rem;"></i>
-          <span style="font-size: 1.5rem; font-weight: 700;">
-            <span class="logo-aqua">Py</span>Organiza
-          </span>
-        </div>
-        {% block content %}{% endblock %}
+<body>
+  <div class="auth-body">
+    <div style="width: 100%; max-width: 460px;">
+      <div class="auth-brand">
+        <span class="logo-icon"><i class="bi bi-boxes"></i></span>
+        <span class="logo-text"><span class="logo-aqua">Py</span>Organiza</span>
       </div>
+
+      {% include 'components/_mensagens.html' %}
+
+      {% block content %}{% endblock %}
+
+      <p class="auth-footnote">© {% now "Y" %} PyOrganiza · Sistema de gestão pessoal</p>
     </div>
   </div>
+
   <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 </body>
 </html>

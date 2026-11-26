@@ -6,43 +6,60 @@
 {% block content %}
 
 <div class="container-fluid py-4">
-    <div class="row justify-content-center">
-        <div class="col-xl-12 col-xxl-12">
-
-            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                        <i class="bi bi-graph-up-arrow text-primary fs-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="h4 fw-bold mb-0">Dashboard Financeiro</h1>
-                        <p class="text-muted small mb-0">Resumo e indicadores financeiros</p>
-                    </div>
-                </div>
-                <small class="text-muted">Atualizado em {% now "SHORT_DATETIME_FORMAT" %}</small>
+    <!-- Cabeçalho -->
+    <div class="page-head">
+        <div class="page-head-main">
+            <div>
+                <h1 class="page-title">Dashboard financeiro</h1>
+                <p class="page-subtitle">Resumo e indicadores do seu dinheiro</p>
             </div>
-
-            <div class="card mb-4">
-                <div class="card-body pt-3 pb-4">
-                    <h6 class="text-uppercase text-muted small fw-bold ls-1 mb-3 d-flex align-items-center gap-2">
-                        <i class="bi bi-funnel"></i> Filtrar
-                    </h6>
-                    {% include "components/_period_filter.html" with button_label="Filtrar" %}
-                </div>
-            </div>
-
-            {% include "dashboard/components/_kpi_cards.html" %}
-            {% include "dashboard/components/_account_cards.html" %}
-
-            {% include "dashboard/components/_chart_month_expenses.html" %}
-            {% include "dashboard/components/_chart_composition.html" %}
-            {% include "dashboard/components/_chart_year.html" %}
-
-            <h6 class="text-uppercase text-muted small fw-bold ls-1 mb-3">Indicadores</h6>
-            {% include "dashboard/components/_indicators_summary.html" %}
-
+        </div>
+        <div class="page-actions">
+            <span class="small text-muted d-none d-md-inline">
+                Atualizado em {% now "SHORT_DATETIME_FORMAT" %}
+            </span>
+            <a href="{% url 'transactions' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-list-ul me-1"></i>Movimentos
+            </a>
         </div>
     </div>
+
+    <!-- Filtro -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="feature-icon" style="width: 34px; height: 34px; border-radius: 9px; font-size: .9rem;"><i class="bi bi-funnel"></i></span>
+                <div>
+                    <div class="fw-semibold">Período</div>
+                    <div class="small text-muted">Escolha o mês e o ano para atualizar os indicadores</div>
+                </div>
+            </div>
+            {% include "components/_period_filter.html" with button_label="Aplicar filtro" %}
+        </div>
+    </div>
+
+    {% include "dashboard/components/_kpi_cards.html" %}
+    {% include "dashboard/components/_account_cards.html" %}
+
+    <div class="d-flex align-items-center justify-content-between mt-4 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Análise do mês</h2>
+            <p class="small text-muted mb-0">Distribuição e evolução das despesas</p>
+        </div>
+    </div>
+
+    {% include "dashboard/components/_chart_month_expenses.html" %}
+    {% include "dashboard/components/_chart_composition.html" %}
+    {% include "dashboard/components/_chart_year.html" %}
+
+    <div class="d-flex align-items-center justify-content-between mt-4 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Indicadores</h2>
+            <p class="small text-muted mb-0">Reserva, patrimônio e liquidez</p>
+        </div>
+    </div>
+    {% include "dashboard/components/_indicators_summary.html" %}
+
 </div>
 
 {{ chart_data|json_script:"dashboard-chart-data" }}

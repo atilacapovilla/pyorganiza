@@ -5,85 +5,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PyOrganiza - Login</title>
+    <title>PyOrganiza - Entrar</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}" />
     <link rel="stylesheet" href="{% static 'css/bootstrap-icons.css' %}">
-    <link rel="stylesheet" href="{% static 'css/login.css' %}" />
+    {% include "partials/_ui.html" %}
 </head>
-<body class="d-flex align-items-center" style="min-height: 100vh;" data-bs-theme="dark">
-    <div class="container">
-        <div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+<body>
+    <div class="auth-body">
+        <div class="auth-shell">
+            <!-- Apresentação -->
+            <aside class="auth-aside">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-5">
+                        <span class="logo-icon"><i class="bi bi-boxes"></i></span>
+                        <span class="logo-text"><span class="logo-aqua">Py</span>Organiza</span>
+                    </div>
 
-            <!-- Coluna da esquerda: Aviso -->
-            <div class="col-md-5 col-lg-4 mb-4 mb-md-0">
-                <!-- Aviso de teste -->
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <div class="alert alert-danger text-center mb-0 py-5" role="alert">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                            <strong>AMBIENTE DE TESTES</strong><br>
-                            <span class="small">Este sistema é exclusivamente para <strong>fins de demonstração e teste</strong>.</span><br><br>
-                            <span class="small"><strong>NÃO</strong> utilize dados reais, pessoais ou sensíveis. Qualquer informação inserida será <strong>pública e temporária</strong>, podendo ser removida ou visualizada por terceiros a qualquer momento, sem aviso prévio.</span><br><br>
-                            <span class="small">O uso deste sistema é de <strong>total responsabilidade do usuário</strong>. Os desenvolvedores não se responsabilizam por perdas, vazamentos ou danos decorrentes do uso.</span><br><br>
-                            <hr class="my-2">
-                            <span class="fw-semibold">Usuário de teste:</span> teste<br>
-                            <span class="fw-semibold">Senha:</span> 123456
+                    <h2>Seu dia mais<br>organizado começa aqui.</h2>
+                    <p>Notas de estudo, finanças pessoais e planejamento em um só lugar — simples, rápido e sem ruído.</p>
+
+                    <div class="auth-features mt-4">
+                        <div class="auth-feature">
+                            <i class="bi bi-journal-bookmark"></i>
+                            <div>
+                                <strong>Estudos</strong><br>
+                                Organize assuntos, cursos e anotações.
+                            </div>
+                        </div>
+                        <div class="auth-feature">
+                            <i class="bi bi-cash-coin"></i>
+                            <div>
+                                <strong>Finanças</strong><br>
+                                Acompanhe contas, transações e indicadores.
+                            </div>
+                        </div>
+                        <div class="auth-feature">
+                            <i class="bi bi-check2-square"></i>
+                            <div>
+                                <strong>Planejamento</strong><br>
+                                Defina metas e compare o previsto com o realizado.
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Coluna da direita: Login -->
-            <div class="col-md-5 col-lg-4">
-                <div class="text-center mb-4">
-                    <div style="font-size: 1.75rem; font-weight: 700;">
-                        <i class="bi bi-boxes logo-aqua" style="font-size: 3rem;"></i>
-                        <span class="logo-aqua">Py</span><span>Organiza</span>
-                    </div>
-                    <p class="text-muted small mt-2">Sistema de Gestão Financeira e Acadêmica</p>
-                </div>
-                <div class="card shadow-sm border-0">
-                    <div class="card-body p-4">
-                        <h4 class="card-title text-center mb-1">Bem-vindo de volta</h4>
-                        <p class="text-muted text-center small mb-4">Faça login para acessar sua conta</p>
-
-                        <form method="post" novalidate autocomplete="off">
-                            {% csrf_token %}
-
-                            {% for f in form %}
-                                <div class="mb-3">{{ f|as_crispy_field }}</div>
-                            {% endfor %}
-
-                            <button class="btn btn-primary w-100 mb-3" type="submit">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>Entrar
-                            </button>
-
-                            <hr>
-                            <div class="text-center">
-                                {% comment %}
-                                <div class="mb-2">
-                                    <a href="{% url 'password-reset' %}" class="text-decoration-none small">
-                                        Esqueceu sua senha?
-                                    </a>
-                                </div>
-                                {% endcomment %}
-                                {% comment %}
-                                <div>
-                                    <span class="text-muted small">Não tem uma conta?</span>
-                                    <a href="{% url 'register' %}" class="fw-semibold text-decoration-none small">
-                                        Registre-se
-                                    </a>
-                                </div>
-                                {% endcomment %}
-                            </div>
-                        </form>
+                <div class="auth-warning">
+                    <strong><i class="bi bi-exclamation-triangle-fill me-1"></i>Ambiente de testes</strong><br>
+                    Este sistema é exclusivamente para demonstração. Não utilize dados reais, pessoais ou sensíveis.
+                    <div class="mt-2 pt-2" style="border-top: 1px solid rgba(255,255,255,.14);">
+                        Usuário: <strong>teste</strong> &nbsp;·&nbsp; Senha: <strong>123456</strong>
                     </div>
                 </div>
-            </div>
+            </aside>
 
+            <!-- Formulário -->
+            <main class="auth-main">
+                <div class="d-lg-none d-flex align-items-center gap-2 mb-4">
+                    <span class="logo-icon"><i class="bi bi-boxes"></i></span>
+                    <span class="logo-text"><span class="logo-aqua">Py</span>Organiza</span>
+                </div>
+
+                <h1 class="auth-title">Bem-vindo de volta</h1>
+                <p class="auth-subtitle">Entre com sua conta para continuar.</p>
+
+                {% include 'components/_mensagens.html' %}
+
+                <form method="post" novalidate autocomplete="off">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    {% for f in form %}
+                        <div class="mb-3">{{ f|as_crispy_field }}</div>
+                    {% endfor %}
+
+                    <button class="btn btn-primary w-100 mt-2" type="submit">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Entrar
+                    </button>
+                </form>
+
+                <p class="auth-footnote">
+                    Ao entrar, você concorda que este é um ambiente de demonstração.
+                </p>
+            </main>
         </div>
-        <p class="text-center text-muted small mt-4 mb-0">© 2026 PyOrganiza. Todos os direitos reservados.</p>
     </div>
+
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 </body>
 </html>

@@ -1,24 +1,28 @@
 <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1080;">
   {% if messages %}
     {% for message in messages %}
-        <div class="toast align-items-center
-            {% if 'error' in message.tags %}
-                text-bg-danger
-            {% elif 'success' in message.tags %}
-                text-bg-success
-            {% elif 'warning' in message.tags %}
-                text-bg-warning
-            {% else %}
-                text-bg-info
-            {% endif %}
-            border-0 mb-3"
+        <div class="toast border-0 mb-3"
             role="alert"
             aria-live="assertive"
             aria-atomic="true"
             data-bs-autohide="true"
-            data-bs-delay="5000">
+            data-bs-delay="5000"
+            style="background: var(--ui-surface); color: var(--ui-text);">
 
-            <div class="toast-header">
+            <div class="toast-header" style="background: transparent; border-bottom: 1px solid var(--ui-border);">
+                <span class="me-2 d-inline-flex align-items-center justify-content-center rounded-circle"
+                      style="width: 26px; height: 26px;
+                      {% if 'error' in message.tags %}background: var(--ui-danger-soft); color: var(--ui-danger);
+                      {% elif 'success' in message.tags %}background: var(--ui-success-soft); color: var(--ui-success);
+                      {% elif 'warning' in message.tags %}background: var(--ui-warning-soft); color: var(--ui-warning);
+                      {% else %}background: var(--ui-info-soft); color: var(--ui-info);{% endif %}">
+                    <i class="bi
+                        {% if 'error' in message.tags %}bi-exclamation-triangle
+                        {% elif 'success' in message.tags %}bi-check-circle
+                        {% elif 'warning' in message.tags %}bi-exclamation-circle
+                        {% else %}bi-info-circle{% endif %}"
+                        style="font-size: .8rem;"></i>
+                </span>
                 <strong class="me-auto">
                     {% if 'error' in message.tags %}
                     Erro
@@ -30,15 +34,15 @@
                     Informação
                     {% endif %}
                 </strong>
-                <small class="text-muted"> {% now "d/m/Y H:i" %}</small> 
-                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Fechar"></button>
+                <small class="text-muted">{% now "d/m/Y H:i" %}</small>
+                <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Fechar"></button>
             </div>
 
             <div class="toast-body">
-            {{ message }}
+                {{ message }}
             </div>
         </div>
-        {% endfor %}
+    {% endfor %}
   {% endif %}
 </div>
 

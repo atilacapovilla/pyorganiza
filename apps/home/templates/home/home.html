@@ -1,77 +1,114 @@
-{%extends 'base.html'%}
+{% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Home{% endblock title %}
+{% block title %}PyOrganiza - Início{% endblock title %}
 
 {% block content %}
-    
-<header class="mt-5 mb-5">
-  <div class="container">
-    <div class="row align-items-start g-4">
-      <!-- LEFT: keep as is (hero pitch) -->
-      <div class="col-lg-7">
-        <div class="mb-5">
-          <span class="badge text-bg-light border">Focado em produtividade pessoal</span>
-        </div>
-        <h1 class="display-5 fw-semibold mb-5">
-          Notas de cursos, finanças e tarefas — tudo num só lugar.
-        </h1>
-        <p class="lead muted mb-5">
-          Um espaço simples para organizar o que você estuda, o que você precisa fazer e como anda seu dinheiro.
-          Comece rápido e evolua aos poucos.
-        </p>
 
-        <div class="d-flex flex-column flex-sm-row gap-2">
-          <a class="btn btn-primary btn-lg" href="{% url 'login' %}">
-            <i class="bi bi-box-arrow-in-right"></i>
-            Entrar
-          </a>
-          {% comment %}
-          <a class="btn btn-outline-secondary btn-lg" href="{% url 'register' %}">
-            <i class="bi bi-person-add"></i>
-            Criar Conta
-          </a>
-          {% endcomment %}
-        </div>
-      </div>
-
-      <!-- RIGHT: resources list -->
-      <div class="col-lg-5">
-        <div class="app-card p-3 p-md-4">
-          <div class="mb-3">
-            <div class="fw-semibold">Recursos do sistema</div>
-            <div class="small muted">O essencial para o seu fluxo diário.</div>
-          </div>
-
-          <div class="vstack gap-3">
-            <div class="d-flex gap-3">
-              <div class="feature-icon"><i class="bi bi-journal-bookmark"></i></div>
-              <div>
-                <div class="fw-semibold">Notas de cursos</div>
-                <div class="small muted">Organize por curso, aula e tags. Capture rápido e refine depois.</div>
-              </div>
+<div class="container-fluid py-4">
+    <section class="app-card p-4 p-lg-5 mb-4" style="background: linear-gradient(135deg, var(--ui-surface) 0%, var(--ui-primary-soft) 100%);">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-7">
+                <span class="badge bg-primary bg-opacity-10 text-primary mb-3">Produtividade pessoal</span>
+                <h1 class="display-6 fw-bold mb-3" style="letter-spacing: -.04em; max-width: 620px;">
+                    Estudos, finanças e planejamento em um só lugar.
+                </h1>
+                <p class="text-muted mb-4" style="max-width: 540px;">
+                    Um espaço simples para organizar o que você estuda, acompanhar seu dinheiro e planejar o próximo passo.
+                    Sem excesso de telas, sem ruído.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a class="btn btn-primary btn-lg" href="{% url 'principal' %}">
+                        <i class="bi bi-grid-1x2 me-2"></i>Ir para o dashboard
+                    </a>
+                    <a class="btn btn-outline-secondary btn-lg" href="{% url 'dashboard' %}">
+                        <i class="bi bi-graph-up me-2"></i>Ver finanças
+                    </a>
+                </div>
             </div>
 
-            <div class="d-flex gap-3">
-              <div class="feature-icon"><i class="bi bi-cash-coin"></i></div>
-              <div>
-                <div class="fw-semibold">Financeiro pessoal</div>
-                <div class="small muted">Transações, categorias e visão mensal com saldo e resumo.</div>
-              </div>
-            </div>
+            <div class="col-lg-5">
+                <div class="app-card p-3 p-md-4" style="box-shadow: var(--ui-shadow-lg);">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <div class="fw-semibold">Resumo rápido</div>
+                            <div class="small text-muted">O essencial do seu dia</div>
+                        </div>
+                        <span class="badge bg-success bg-opacity-10 text-success">Ativo</span>
+                    </div>
 
-            <div class="d-flex gap-3">
-              <div class="feature-icon"><i class="bi bi-check2-square"></i></div>
-              <div>
-                <div class="fw-semibold">Tarefas</div>
-                <div class="small muted">Hoje/semana, projetos e prioridades. Feito para execução.</div>
-              </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <div class="rounded-3 p-2 text-center" style="background: var(--ui-primary-soft);">
+                                <i class="bi bi-journal-text" style="color: var(--ui-primary);"></i>
+                                <div class="fw-bold mt-1">Notas</div>
+                                <div class="small text-muted">estudos</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="rounded-3 p-2 text-center" style="background: var(--ui-success-soft);">
+                                <i class="bi bi-wallet2" style="color: var(--ui-success);"></i>
+                                <div class="fw-bold mt-1">Saldo</div>
+                                <div class="small text-muted">finanças</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="rounded-3 p-2 text-center" style="background: var(--ui-warning-soft);">
+                                <i class="bi bi-check2-square" style="color: var(--ui-warning);"></i>
+                                <div class="fw-bold mt-1">Foco</div>
+                                <div class="small text-muted">tarefas</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 p-2 rounded-3" style="background: var(--ui-surface-2);">
+                        <span class="feature-icon" style="width: 36px; height: 36px; border-radius: 10px;">
+                            <i class="bi bi-lightning-charge"></i>
+                        </span>
+                        <div class="min-width-0">
+                            <div class="small fw-semibold">Tudo conectado</div>
+                            <div class="small text-muted text-truncate">Cursos, transações e planejamento no mesmo fluxo.</div>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
         </div>
-      </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <span class="feature-icon mb-3"><i class="bi bi-journal-bookmark"></i></span>
+                    <h2 class="h5 fw-bold mb-2">Notas de cursos</h2>
+                    <p class="text-muted small mb-3">Organize por assunto, curso e aula. Capture rápido e refine depois.</p>
+                    <a href="{% url 'note-list' %}" class="btn btn-sm btn-outline-primary">Abrir anotações</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <span class="feature-icon mb-3" style="background: var(--ui-success-soft); color: var(--ui-success);"><i class="bi bi-cash-coin"></i></span>
+                    <h2 class="h5 fw-bold mb-2">Finanças pessoais</h2>
+                    <p class="text-muted small mb-3">Transações, contas, categorias e uma visão clara do mês.</p>
+                    <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-primary">Ver dashboard</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <span class="feature-icon mb-3" style="background: var(--ui-warning-soft); color: var(--ui-warning);"><i class="bi bi-check2-square"></i></span>
+                    <h2 class="h5 fw-bold mb-2">Planejamento</h2>
+                    <p class="text-muted small mb-3">Defina o previsto, acompanhe o realizado e ajuste o que importa.</p>
+                    <a href="{% url 'planning-consulta' %}" class="btn btn-sm btn-outline-primary">Ver planejamento</a>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-</header>
+</div>
 
 {% endblock content %}

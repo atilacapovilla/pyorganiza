@@ -9,35 +9,42 @@ SGP - {% if course %}Alteração de {% else %}Novo {% endif %} Curso
 {% load crispy_forms_tags %}
 
 <div class="container-fluid py-4">
-    <div class="row justify-content-center">
-        <div class="col-12">
-
-            <!-- Header -->
-            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                        <i class="bi bi-journal-bookmark-fill text-primary fs-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="h4 fw-bold mb-0">
-                            {% if course %}Alteração de {% else %}Novo {% endif %} Curso
-                        </h1>
-                        <p class="text-muted small mb-0">
-                            {% if course %}Edite as informações do curso{% else %}Preencha os dados do novo curso{% endif %}
-                        </p>
-                    </div>
-                </div>
-                <a href="{% url 'courses' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-4 py-2 rounded-3">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Voltar para Listagem</span>
-                </a>
+    <div class="page-head">
+        <div class="page-head-main">
+            <div>
+                <h1 class="page-title">{% if course %}Alterar curso{% else %}Novo curso{% endif %}</h1>
+                <p class="page-subtitle">{% if course %}Edite as informações do curso{% else %}Preencha os dados do novo curso{% endif %}</p>
             </div>
+        </div>
+        <div class="page-actions">
+            {% if course %}
+            <a href="{% url 'course-detail' course.id %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar para o curso
+            </a>
+            {% else %}
+            <a href="{% url 'courses' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar para a listagem
+            </a>
+            {% endif %}
+        </div>
+    </div>
 
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-8">
             <!-- Card do Formulário -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-body px-4 pt-4 pb-4">
+            <div class="card">
+                <div class="card-body p-4">
                     <form method="POST" novalidate>
                         {% csrf_token %}
+
+                        {% if not form.subject.field.queryset %}
+                        <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Você ainda não tem assuntos ativos.</span>
+                            <a href="{% url 'subject-create' %}" class="alert-link">Cadastre um assunto</a>
+                            <span>antes de criar um curso.</span>
+                        </div>
+                        {% endif %}
 
                         <!-- Seção: Informações do Curso -->
                         <div class="mb-4">
@@ -48,6 +55,9 @@ SGP - {% if course %}Alteração de {% else %}Novo {% endif %} Curso
                             <div class="row g-3">
                                 <div class="col-md-12">
                                     {{ form.title|as_crispy_field }}
+                                </div>
+                                <div class="col-md-12">
+                                    {{ form.description|as_crispy_field }}
                                 </div>
                                 <div class="col-md-6">
                                     {{ form.subject|as_crispy_field }}
@@ -74,7 +84,7 @@ SGP - {% if course %}Alteração de {% else %}Novo {% endif %} Curso
                         <!-- Botões -->
                         <div class="row g-3 justify-content-end">
                             <div class="col-md-3 col-lg-2">
-                                <a href="{% url 'courses' %}" class="btn btn-outline-secondary w-100 d-inline-flex align-items-center justify-content-center gap-2 py-2">
+                                <a href="{% if course %}{% url 'course-detail' course.id %}{% else %}{% url 'courses' %}{% endif %}" class="btn btn-outline-secondary w-100 d-inline-flex align-items-center justify-content-center gap-2 py-2">
                                     <i class="bi bi-arrow-left"></i>
                                     <span>Voltar</span>
                                 </a>

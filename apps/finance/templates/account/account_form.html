@@ -1,40 +1,29 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}
-PyOrganiza - {% if account %}Alteração de {% else %}Nova {% endif %} Conta
-{% endblock title %}
+{% block title %}PyOrganiza - {% if account %}Alterar{% else %}Nova{% endif %} conta{% endblock title %}
 
 {% block content %}
 {% load crispy_forms_tags %}
 
 <div class="container-fluid py-4">
-    <div class="row justify-content-center">
-        <div class="col-12">
-
-            <!-- Header -->
-            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                        <i class="bi bi-wallet2 text-primary fs-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="h4 fw-bold mb-0">
-                            {% if account %}Alteração de {% else %}Nova {% endif %} Conta
-                        </h1>
-                        <p class="text-muted small mb-0">
-                            {% if account %}Edite as informações da conta{% else %}Preencha os dados da nova conta{% endif %}
-                        </p>
-                    </div>
-                </div>
-                <a href="{% url 'accounts' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-4 py-2 rounded-3">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Voltar</span>
-                </a>
+    <div class="page-head">
+        <div class="page-head-main">
+            <div>
+                <h1 class="page-title">{% if account %}Alterar conta{% else %}Nova conta{% endif %}</h1>
+                <p class="page-subtitle">{% if account %}Edite as informações da conta{% else %}Preencha os dados da nova conta{% endif %}</p>
             </div>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'accounts' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+    </div>
 
-            <!-- Card do Formulário -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-body px-4 pt-4 pb-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+            <div class="card">
+                <div class="card-body p-4">
                     <form method="post" enctype="multipart/form-data" novalidate>
                         {% csrf_token %}
                         <div class="row g-3">
@@ -46,25 +35,20 @@ PyOrganiza - {% if account %}Alteração de {% else %}Nova {% endif %} Conta
                             <div class="col-md-4">{{ form.include_in_emergency_reserve|as_crispy_field }}</div>
                             <div class="col-md-4">{{ form.include_in_liquidity|as_crispy_field }}</div>
                         </div>
-                        <hr class="my-4 opacity-25">
-                        <div class="row g-3 justify-content-end">
-                            <div class="col-md-3 col-lg-2">
-                                <a href="{% url 'accounts' %}" class="btn btn-outline-secondary w-100 d-inline-flex align-items-center justify-content-center gap-2 py-2">
-                                    <i class="bi bi-arrow-left"></i>
-                                    <span>Voltar</span>
-                                </a>
-                            </div>
-                            <div class="col-md-3 col-lg-2">
-                                <button type="submit" class="btn btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-2 py-2">
-                                    <i class="bi bi-check-lg"></i>
-                                    <span>Salvar</span>
-                                </button>
-                            </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+                            <a href="{% url 'accounts' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Salvar conta
+                            </button>
                         </div>
                     </form>
                 </div>
             </div>
-
         </div>
     </div>
 </div>

@@ -30,8 +30,8 @@
     {% endif %}
 
     <td class="text-end">
-      <div class="btn-group" role="group">
-        <a href="{% url 'category-update' category.id %}" class="btn btn-outline-primary btn-sm me-2" title="Editar">
+      <div class="d-inline-flex gap-1">
+        <a href="{% url 'category-update' category.id %}" class="btn btn-outline-primary btn-sm" title="Editar">
           <i class="bi bi-pencil-square"></i>
         </a>
         <a href="{% url 'category-delete' category.id %}" class="btn btn-outline-danger btn-sm" title="Excluir">

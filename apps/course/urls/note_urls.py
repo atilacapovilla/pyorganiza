@@ -7,11 +7,15 @@ from apps.course.views.note_views import (
     NoteDelete,
     NoteDetail,
     note_report,
+    note_reorder,
 )
 
 urlpatterns = [
     path("notes/", NoteList.as_view(), name="note-list"),
     path("note/create/", NoteCreate.as_view(), name="note-create"),
+    path(
+        "note/reorder/<int:course_id>/", note_reorder, name="note-reorder"
+    ),
     path(
         "note/update/<int:pk>/",
         NoteUpdate.as_view(),

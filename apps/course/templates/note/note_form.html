@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}
-SGP - {% if note %}Alteração de {% else %}Nova {% endif %} Anotação
+PyOrganiza - {% if note %}Alterar anotação{% else %}Nova anotação{% endif %}
 {% endblock title %}
 
 {% block extra_css %}
@@ -14,77 +14,74 @@ SGP - {% if note %}Alteração de {% else %}Nova {% endif %} Anotação
 {% load crispy_forms_tags %}
 
 <div class="container-fluid py-4">
-    <div class="row justify-content-center">
-        <div class="col-12">
-
-            <!-- Header -->
-            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                        <i class="bi bi-journal-text text-primary fs-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="h4 fw-bold mb-0">
-                            {% if note %}Alteração de {% else %}Nova {% endif %} Anotação
-                        </h1>
-                        <p class="text-muted mb-0">
-                            Curso: <span class="fw-semibold">{{ note.course.title }}</span>
-                        </p>
-                    </div>
-                </div>
-                <a href="{% url 'note-list' %}"
-                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-4 py-2 rounded-3">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Voltar</span>
-                </a>
+    <div class="page-head">
+        <div class="page-head-main">
+            <div>
+                <p class="page-eyebrow">Anotação</p>
+                <h1 class="page-title">{% if note %}Alterar anotação{% else %}Nova anotação{% endif %}</h1>
+                <p class="page-subtitle">
+                    {% if course %}
+                    Curso: <span class="fw-semibold">{{ course.title }}</span>
+                    {% else %}
+                    Preencha os dados da anotação
+                    {% endif %}
+                </p>
             </div>
+        </div>
+        <div class="page-actions">
+            <a href="{% if back_url %}{{ back_url }}{% else %}{% url 'courses' %}{% endif %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+    </div>
 
-            <!-- Card do Formulário -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-body px-4 pt-4 pb-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card">
+                <div class="card-body p-4">
                     <form method="POST" novalidate>
                         {% csrf_token %}
 
-                        <!-- Seção: Conteúdo da Anotação -->
                         <div class="mb-4">
                             <h6 class="text-uppercase text-muted small fw-bold ls-1 mb-3 d-flex align-items-center gap-2">
                                 <i class="bi bi-pencil-square"></i>
-                                Informações da Anotação
+                                Informações da anotação
                             </h6>
                             <div class="row g-3">
-                                <div class="col-md-10">
+                                <div class="col-md-6">
                                     {{ form.title|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4">
+                                    {{ form.course|as_crispy_field }}
                                 </div>
                                 <div class="col-md-2">
                                     {{ form.order|as_crispy_field }}
-                                </div>
-                                <div class="col-md-12">
-                                    {{ form.course|as_crispy_field }}
                                 </div>
                             </div>
                             <div class="row g-3 mt-0">
                                 <div class="col-md-12">
                                     {{ form.content|as_crispy_field }}
                                 </div>
+                                <div class="col-md-12">
+                                    {{ form.active|as_crispy_field }}
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Divider -->
                         <hr class="my-4 opacity-25">
 
-                        <!-- Botões -->
                         <div class="row g-3 justify-content-end">
                             <div class="col-md-3 col-lg-2">
-                                <a href="{% url 'note-list' %}"
-                                    class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-4 py-2 rounded-3">
+                                <a href="{% if back_url %}{{ back_url }}{% else %}{% url 'courses' %}{% endif %}"
+                                    class="btn btn-outline-secondary w-100 d-inline-flex align-items-center justify-content-center gap-2 py-2">
                                     <i class="bi bi-arrow-left"></i>
                                     <span>Voltar</span>
                                 </a>
                             </div>
                             <div class="col-md-3 col-lg-2">
                                 <button type="submit"
-                                    class="btn btn-primary d-inline-flex align-items-center gap-2 px-4 py-2 rounded-3">
-                                    <i class="bi bi-save"></i>
+                                    class="btn btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-2 py-2">
+                                    <i class="bi bi-check-lg"></i>
                                     <span>Salvar</span>
                                 </button>
                             </div>
@@ -92,13 +89,31 @@ SGP - {% if note %}Alteração de {% else %}Nova {% endif %} Anotação
                     </form>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
 
 {% endblock content %}
+
 {% block extra_js %}
+{% if not note %}
+{{ suggested_orders|json_script:"suggested-orders" }}
+<script>
+    const suggestedOrders = JSON.parse(document.getElementById("suggested-orders").textContent);
+    const courseField = document.getElementById("id_course");
+    const orderField = document.getElementById("id_order");
+    let orderEdited = {% if form.is_bound %}true{% else %}false{% endif %};
+
+    orderField.addEventListener("input", () => {
+        orderEdited = orderField.value !== "";
+    });
+    courseField.addEventListener("change", () => {
+        if (!orderEdited) {
+            orderField.value = suggestedOrders[courseField.value] ?? 1;
+        }
+    });
+</script>
+{% endif %}
 <script src="https://cdn.jsdelivr.net/npm/easymde@2.18.0/dist/easymde.min.js"></script>
 <script>
     const contentField = document.getElementById("id_content");

@@ -6,6 +6,7 @@ from apps.course.models.subject import Subject
 
 class Course(models.Model):
     title = models.CharField(max_length=100)
+    description = models.TextField(blank=True, default="")
     subject = models.ForeignKey(
         Subject, on_delete=models.PROTECT, related_name='courses')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

@@ -2,128 +2,131 @@
 <aside class="sidebar" id="sidebar">
     <!-- Logo -->
     <div class="sidebar-logo">
-        <div class="logo">
-            <i class="bi bi-boxes me-2 logo-icon logo-aqua"></i>
+        <a href="{% url 'principal' %}" class="logo text-decoration-none">
+            <span class="logo-icon"><i class="bi bi-boxes"></i></span>
             <span class="logo-text">
-                <span class="logo-aqua">Py</span>
-                <span class="text-white">Organiza</span>
+                <span class="logo-aqua">Py</span><span class="text-white">Organiza</span>
             </span>
-        </div>
+        </a>
     </div>
 
     <!-- Menu -->
     <nav class="sidebar-menu">
         <!-- Principal -->
         <div class="menu-section">
-            <div class="menu-title">Principal</div>
-            <a href="{% url 'principal' %}" class="menu-item">
-                <i class="bi bi-house menu-icon"></i>
+            <div class="menu-title">Visão geral</div>
+            <a href="{% url 'principal' %}" class="menu-item {% if request.resolver_match.url_name == 'principal' %}active{% endif %}">
+                <i class="bi bi-grid-1x2 menu-icon"></i>
                 <span class="menu-text">Dashboard</span>
             </a>
         </div>
-        <!-- Anotações-->
+
+        <!-- Anotações -->
         <div class="menu-section">
-            <div class="menu-title">Anotações</div>
-            <a href="{% url 'subjects' %}" class="menu-item">
+            <div class="menu-title">Estudos</div>
+            <a href="{% url 'subjects' %}" class="menu-item {% if request.resolver_match.url_name == 'subjects' or request.resolver_match.url_name == 'subject-create' or request.resolver_match.url_name == 'subject-update' or request.resolver_match.url_name == 'subject-delete' %}active{% endif %}">
                 <i class="bi bi-tags menu-icon"></i>
                 <span class="menu-text">Assuntos</span>
             </a>
-            <a href="{% url 'courses' %}" class="menu-item">
+            <a href="{% url 'courses' %}" class="menu-item {% if request.resolver_match.url_name == 'courses' or request.resolver_match.url_name == 'course-create' or request.resolver_match.url_name == 'course-detail' or request.resolver_match.url_name == 'course-archive' or request.resolver_match.url_name == 'course-update' or request.resolver_match.url_name == 'course-delete' %}active{% endif %}">
                 <i class="bi bi-journal-richtext menu-icon"></i>
-                <span class="menu-text">Cursos
+                <span class="menu-text">Cursos</span>
             </a>
-            <a href="{% url 'note-list' %}" class="menu-item">
+            <a href="{% url 'note-list' %}" class="menu-item {% if request.resolver_match.url_name == 'note-list' or request.resolver_match.url_name == 'note-create' or request.resolver_match.url_name == 'note-update' or request.resolver_match.url_name == 'note-delete' or request.resolver_match.url_name == 'note-detail' or request.resolver_match.url_name == 'note_report' %}active{% endif %}">
                 <i class="bi bi-pencil-square menu-icon"></i>
-                <span class="menu-text">Anotações
+                <span class="menu-text">Anotações</span>
             </a>
         </div>
 
         <!-- Financeiro -->
         <div class="menu-section">
             <div class="menu-title">Financeiro</div>
-            <a href="{% url 'dashboard' %}" class="menu-item">
+            <a href="{% url 'dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                 <i class="bi bi-graph-up menu-icon"></i>
-                <span class="menu-text">Dashboard Financeiro</span>
+                <span class="menu-text">Dashboard financeiro</span>
             </a>
-            <!-- Cadastros-->
-            <a href="#" class="menu-item has-submenu" data-submenu="financeiroCadastros">
-                <i class="bi bi-pencil-square menu-icon"></i>
+
+            <!-- Cadastros -->
+            <a href="#" class="menu-item has-submenu {% if request.resolver_match.url_name == 'categories' or request.resolver_match.url_name == 'category-create' or request.resolver_match.url_name == 'category-update' or request.resolver_match.url_name == 'category-delete' or request.resolver_match.url_name == 'accounts' or request.resolver_match.url_name == 'account-create' or request.resolver_match.url_name == 'account-update' or request.resolver_match.url_name == 'account-delete' %}open{% endif %}" data-submenu="financeiroCadastros">
+                <i class="bi bi-collection menu-icon"></i>
                 <span class="menu-text">Cadastros</span>
                 <i class="bi bi-chevron-down menu-arrow"></i>
             </a>
-            <div class="submenu" id="submenu-financeiroCadastros">
-                <a href="{% url 'categories' %}" class="submenu-item">
+            <div class="submenu {% if request.resolver_match.url_name == 'categories' or request.resolver_match.url_name == 'category-create' or request.resolver_match.url_name == 'category-update' or request.resolver_match.url_name == 'category-delete' or request.resolver_match.url_name == 'accounts' or request.resolver_match.url_name == 'account-create' or request.resolver_match.url_name == 'account-update' or request.resolver_match.url_name == 'account-delete' %}open{% endif %}" id="submenu-financeiroCadastros">
+                <a href="{% url 'categories' %}" class="submenu-item {% if request.resolver_match.url_name == 'categories' or request.resolver_match.url_name == 'category-create' or request.resolver_match.url_name == 'category-update' or request.resolver_match.url_name == 'category-delete' %}active{% endif %}">
                     <span>Categorias</span>
                 </a>
-                <a href="{% url 'accounts' %}" class="submenu-item">
+                <a href="{% url 'accounts' %}" class="submenu-item {% if request.resolver_match.url_name == 'accounts' or request.resolver_match.url_name == 'account-create' or request.resolver_match.url_name == 'account-update' or request.resolver_match.url_name == 'account-delete' %}active{% endif %}">
                     <span>Contas</span>
                 </a>
             </div>
+
             <!-- Transações -->
-            <a href="#" class="menu-item has-submenu" data-submenu="transacoes">
-                <i class="bi bi-database-add menu-icon"></i>
+            <a href="#" class="menu-item has-submenu {% if request.resolver_match.url_name == 'transactions' or request.resolver_match.url_name == 'transaction-create' or request.resolver_match.url_name == 'transaction-update' or request.resolver_match.url_name == 'transaction-delete' or request.resolver_match.url_name == 'transfer' or request.resolver_match.url_name == 'cards' or request.resolver_match.url_name == 'import-upload' or request.resolver_match.url_name == 'import-reconciliation' or request.resolver_match.url_name == 'import-accept' or request.resolver_match.url_name == 'import-ignore' or request.resolver_match.url_name == 'import-match' %}open{% endif %}" data-submenu="transacoes">
+                <i class="bi bi-arrow-left-right menu-icon"></i>
                 <span class="menu-text">Transações</span>
                 <i class="bi bi-chevron-down menu-arrow"></i>
             </a>
-            <div class="submenu" id="submenu-transacoes">
-                <a href="{% url 'transactions' %}" class="submenu-item">
+            <div class="submenu {% if request.resolver_match.url_name == 'transactions' or request.resolver_match.url_name == 'transaction-create' or request.resolver_match.url_name == 'transaction-update' or request.resolver_match.url_name == 'transaction-delete' or request.resolver_match.url_name == 'transfer' or request.resolver_match.url_name == 'cards' or request.resolver_match.url_name == 'import-upload' or request.resolver_match.url_name == 'import-reconciliation' or request.resolver_match.url_name == 'import-accept' or request.resolver_match.url_name == 'import-ignore' or request.resolver_match.url_name == 'import-match' %}open{% endif %}" id="submenu-transacoes">
+                <a href="{% url 'transactions' %}" class="submenu-item {% if request.resolver_match.url_name == 'transactions' or request.resolver_match.url_name == 'transaction-create' or request.resolver_match.url_name == 'transaction-update' or request.resolver_match.url_name == 'transaction-delete' or request.resolver_match.url_name == 'transfer' or request.resolver_match.url_name == 'cards' %}active{% endif %}">
                     <span>Movimentos</span>
                 </a>
-                <a href="{% url 'import-upload' %}" class="submenu-item">
-                    <span>Importar Extrato</span>
+                <a href="{% url 'import-upload' %}" class="submenu-item {% if request.resolver_match.url_name == 'import-upload' %}active{% endif %}">
+                    <span>Importar extrato</span>
                 </a>
-                <a href="{% url 'import-reconciliation' %}" class="submenu-item">
+                <a href="{% url 'import-reconciliation' %}" class="submenu-item {% if request.resolver_match.url_name == 'import-reconciliation' or request.resolver_match.url_name == 'import-accept' or request.resolver_match.url_name == 'import-ignore' or request.resolver_match.url_name == 'import-match' %}active{% endif %}">
                     <span>Conciliação</span>
                 </a>
             </div>
-            <!-- Relatório -->
-            <a href="#" class="menu-item has-submenu" data-submenu="relatorios">
-                <i class="bi bi-printer menu-icon"></i>
+
+            <!-- Relatórios -->
+            <a href="#" class="menu-item has-submenu {% if request.resolver_match.url_name == 'extrato' or request.resolver_match.url_name == 'extrato-pdf' or request.resolver_match.url_name == 'balancete' or request.resolver_match.url_name == 'balancete-pdf' or request.resolver_match.url_name == 'consulta-fluxo-caixa' or request.resolver_match.url_name == 'consulta-ultimos-meses' or request.resolver_match.url_name == 'consulta-metodo-503020' or request.resolver_match.url_name == 'consulta-despesas-essenciais' %}open{% endif %}" data-submenu="relatorios">
+                <i class="bi bi-file-earmark-bar-graph menu-icon"></i>
                 <span class="menu-text">Relatórios</span>
                 <i class="bi bi-chevron-down menu-arrow"></i>
             </a>
-            <div class="submenu" id="submenu-relatorios">
-                <a href="{% url 'extrato' %}" class="submenu-item">
+            <div class="submenu {% if request.resolver_match.url_name == 'extrato' or request.resolver_match.url_name == 'extrato-pdf' or request.resolver_match.url_name == 'balancete' or request.resolver_match.url_name == 'balancete-pdf' or request.resolver_match.url_name == 'consulta-fluxo-caixa' or request.resolver_match.url_name == 'consulta-ultimos-meses' or request.resolver_match.url_name == 'consulta-metodo-503020' or request.resolver_match.url_name == 'consulta-despesas-essenciais' %}open{% endif %}" id="submenu-relatorios">
+                <a href="{% url 'extrato' %}" class="submenu-item {% if request.resolver_match.url_name == 'extrato' or request.resolver_match.url_name == 'extrato-pdf' %}active{% endif %}">
                     <span>Mensal</span>
                 </a>
-                <a href="{% url 'balancete' %}" class="submenu-item">
+                <a href="{% url 'balancete' %}" class="submenu-item {% if request.resolver_match.url_name == 'balancete' or request.resolver_match.url_name == 'balancete-pdf' %}active{% endif %}">
                     <span>Grupo e categoria</span>
                 </a>
-                <a href="{% url 'consulta-fluxo-caixa' %}" class="submenu-item">
-                    <span>Fluxo de Caixa</span>
+                <a href="{% url 'consulta-fluxo-caixa' %}" class="submenu-item {% if request.resolver_match.url_name == 'consulta-fluxo-caixa' %}active{% endif %}">
+                    <span>Fluxo de caixa</span>
                 </a>
-                <a href="{% url 'consulta-ultimos-meses' %}" class="submenu-item">
-                    <span>Últimos Meses</span>
+                <a href="{% url 'consulta-ultimos-meses' %}" class="submenu-item {% if request.resolver_match.url_name == 'consulta-ultimos-meses' %}active{% endif %}">
+                    <span>Últimos meses</span>
                 </a>
-                <a href="{% url 'consulta-metodo-503020' %}" class="submenu-item">
-                    <span>50/30/20</span>
+                <a href="{% url 'consulta-metodo-503020' %}" class="submenu-item {% if request.resolver_match.url_name == 'consulta-metodo-503020' %}active{% endif %}">
+                    <span>Método 50/30/20</span>
                 </a>
-                <a href="{% url 'consulta-despesas-essenciais' %}" class="submenu-item">
-                    <span>Essenciais &amp; Reserva</span>
+                <a href="{% url 'consulta-despesas-essenciais' %}" class="submenu-item {% if request.resolver_match.url_name == 'consulta-despesas-essenciais' %}active{% endif %}">
+                    <span>Essenciais &amp; reserva</span>
                 </a>
             </div>
+
             <!-- Planejamento -->
-            <a href="#" class="menu-item has-submenu" data-submenu="planejamento">
+            <a href="#" class="menu-item has-submenu {% if request.resolver_match.url_name == 'planning-definir' or request.resolver_match.url_name == 'planning-consulta' or request.resolver_match.url_name == 'planning-consulta-pdf' %}open{% endif %}" data-submenu="planejamento">
                 <i class="bi bi-clipboard2-data menu-icon"></i>
                 <span class="menu-text">Planejamento</span>
                 <i class="bi bi-chevron-down menu-arrow"></i>
             </a>
-            <div class="submenu" id="submenu-planejamento">
-                <a href="{% url 'planning-definir' %}" class="submenu-item">
+            <div class="submenu {% if request.resolver_match.url_name == 'planning-definir' or request.resolver_match.url_name == 'planning-consulta' or request.resolver_match.url_name == 'planning-consulta-pdf' %}open{% endif %}" id="submenu-planejamento">
+                <a href="{% url 'planning-definir' %}" class="submenu-item {% if request.resolver_match.url_name == 'planning-definir' %}active{% endif %}">
                     <span>Definir</span>
                 </a>
-                <a href="{% url 'planning-consulta' %}" class="submenu-item">
+                <a href="{% url 'planning-consulta' %}" class="submenu-item {% if request.resolver_match.url_name == 'planning-consulta' or request.resolver_match.url_name == 'planning-consulta-pdf' %}active{% endif %}">
                     <span>Visualizar</span>
                 </a>
             </div>
         </div>
-
     </nav>
 
     <!-- Footer -->
     <div class="sidebar-footer">
         <div class="sidebar-footer-text">
-            © 2026 PyOrganiza v1.0-Beta
+            © {% now "Y" %} PyOrganiza · v1.0 beta
         </div>
     </div>
 </aside>

@@ -1,11 +1,10 @@
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <span class="fw-semibold">
-            <i class="bi bi-wallet2 me-1"></i>
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="d-flex align-items-center gap-2">
+            <i class="bi bi-wallet2" style="color: var(--ui-primary);"></i>
             Saldo das contas
         </span>
-        <a class="small text-decoration-none"
-           href="{% url 'consulta-fluxo-caixa' %}">
+        <a class="small text-decoration-none" href="{% url 'consulta-fluxo-caixa' %}">
             Ver fluxo completo <i class="bi bi-arrow-right"></i>
         </a>
     </div>
@@ -14,10 +13,10 @@
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
             {% for account in finance_accounts_balance.accounts %}
             <div class="col">
-                <div class="border rounded-3 p-3 h-100">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="h-100 p-3 rounded-3" style="border: 1px solid var(--ui-border); background: var(--ui-surface-2);">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                         <span class="text-truncate fw-semibold">{{ account.name }}</span>
-                        <span class="badge bg-secondary-subtle text-secondary">{{ account.get_type_display }}</span>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ account.get_type_display }}</span>
                     </div>
                     {% if account.current_balance == 0 %}
                     <div class="h5 fw-bold mb-0">{{ account.current_balance|floatformat:2 }}</div>
@@ -30,8 +29,8 @@
             </div>
             {% endfor %}
             <div class="col">
-                <div class="border rounded-3 p-3 h-100 bg-primary bg-opacity-10 border-primary">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="h-100 p-3 rounded-3" style="border: 1px solid rgba(79,70,229,.25); background: var(--ui-primary-soft);">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                         <span class="fw-semibold text-primary">Total</span>
                         <i class="bi bi-cash-stack text-primary"></i>
                     </div>
@@ -40,7 +39,10 @@
             </div>
         </div>
         {% else %}
-        <p class="text-muted mb-0">Não existe conta cadastrada.</p>
+        <div class="text-center py-4">
+            <span class="feature-icon mb-2"><i class="bi bi-wallet2"></i></span>
+            <p class="text-muted mb-0">Não existe conta cadastrada.</p>
+        </div>
         {% endif %}
     </div>
 </div>

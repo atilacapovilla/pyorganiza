@@ -4,13 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema Financeiro</title>
+  <title>{% block title %}PyOrganiza{% endblock title %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}" />
   <link rel="stylesheet" href="{% static 'css/bootstrap-icons.css' %}">
   <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  {% include "partials/_ui.html" %}
 
   {% block extra_css %}{% endblock %}
-    
 </head>
 <body>
     <!-- Overlay para Mobile -->
@@ -18,11 +23,11 @@
 
     <!-- Layout Container -->
     <div class="layout-container">
-        {% include "partials/sidebar.html" %} 
+        {% include "partials/sidebar.html" %}
 
         <!-- Main Area -->
-        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
-            {% include "partials/navbar.html" %} 
+        <div class="app-main" style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+            {% include "partials/navbar.html" %}
 
             <!-- Main Content -->
             <main class="main-content" id="mainContent">
@@ -30,12 +35,14 @@
 
                 {% block content %}
                 {% endblock content %}
+
+                {% include "components/_footer.html" %}
             </main>
         </div>
     </div>
 
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-        
+
     <script>
         // Elementos
         const sidebar = document.getElementById('sidebar');
@@ -88,7 +95,7 @@
         function updateThemeButton() {
             const icon = themeToggle.querySelector('i');
             const text = themeToggle.querySelector('.theme-text');
-            
+
             if (currentTheme === 'dark') {
                 icon.className = 'bi bi-sun';
                 text.textContent = 'Light';
@@ -134,7 +141,7 @@
                     }
                 }
             });
-        }); 
+        });
 
         // User Menu Dropdown
         userMenu.addEventListener('click', (e) => {
@@ -146,14 +153,6 @@
         // Fechar dropdown ao clicar nos itens
         document.querySelectorAll('.user-dropdown-item').forEach(item => {
             item.addEventListener('click', (e) => {
-                if (item.classList.contains('logout')) {
-                    e.preventDefault();
-                    if (confirm('Tem certeza que deseja sair?')) {
-                        alert('Desconectando...');
-                        // Aqui você implementaria o logout real
-                        // window.location.href = '/login';
-                    }
-                }
                 userMenu.classList.remove('open');
                 userDropdown.classList.remove('open');
             });
@@ -170,20 +169,20 @@
         // Submenu Items - Active State
         document.querySelectorAll('.submenu-item').forEach(subItem => {
             subItem.addEventListener('click', (e) => {
-                
+
                 // Remove active de todos os subitens
                 document.querySelectorAll('.submenu-item').forEach(i => i.classList.remove('active'));
-                
+
                 // Remove active dos itens principais
                 menuItems.forEach(i => {
                     if (!i.classList.contains('has-submenu')) {
                         i.classList.remove('active');
                     }
                 });
-                
+
                 // Adiciona active no subitem clicado
                 subItem.classList.add('active');
-                
+
                 // Fecha sidebar no mobile
                 if (isMobile) {
                     sidebar.classList.remove('mobile-visible');
@@ -196,7 +195,7 @@
         window.addEventListener('resize', () => {
             const wasMobile = isMobile;
             isMobile = window.innerWidth <= 768;
-            
+
             if (wasMobile !== isMobile) {
                 // Mudou de mobile para desktop ou vice-versa
                 if (isMobile) {
@@ -218,9 +217,9 @@
 
         // Fechar sidebar ao clicar fora (mobile)
         document.addEventListener('click', (e) => {
-            if (isMobile && 
+            if (isMobile &&
                 sidebar.classList.contains('mobile-visible') &&
-                !sidebar.contains(e.target) && 
+                !sidebar.contains(e.target) &&
                 e.target !== sidebarToggle &&
                 !sidebarToggle.contains(e.target)) {
                 sidebar.classList.remove('mobile-visible');
@@ -235,13 +234,13 @@
                 e.preventDefault();
                 sidebarToggle.click();
             }
-            
+
             // Ctrl + D ou Cmd + D para toggle theme
             if ((e.ctrlKey || e.metaKey) && e.key === 'd') {
                 e.preventDefault();
                 themeToggle.click();
             }
-            
+
             // ESC para fechar sidebar no mobile
             if (e.key === 'Escape' && isMobile && sidebar.classList.contains('mobile-visible')) {
                 sidebar.classList.remove('mobile-visible');
@@ -255,11 +254,6 @@
             navbar.classList.add('sidebar-mobile-hidden');
             mainContent.classList.add('sidebar-mobile-hidden');
         }
-
-        // Animação suave ao carregar
-        window.addEventListener('load', () => {
-            document.body.style.opacity = '1';
-        });
     </script>
 
     {% block extra_js %}{% endblock %}

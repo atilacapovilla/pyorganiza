@@ -82,33 +82,25 @@ PyOrganiza - {% if transaction %}Alteração de {% else %}Nova {% endif %} Trans
 {% load crispy_forms_tags %}
 
 <div class="container-fluid py-4">
-    <div class="row justify-content-center">
-        <div class="col-12">
-
-            <!-- Header -->
-            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                        <i class="bi bi-currency-exchange text-primary fs-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="h4 fw-bold mb-0">
-                            {% if transaction %}Alteração de {% else %}Nova {% endif %} Transação
-                        </h1>
-                        <p class="text-muted small mb-0">
-                            {% if transaction %}Edite as informações da transação{% else %}Preencha os dados da nova transação{% endif %}
-                        </p>
-                    </div>
-                </div>
-                <a href="{% url 'transactions' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-4 py-2 rounded-3">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Voltar</span>
-                </a>
+    <div class="page-head">
+        <div class="page-head-main">
+            <div>
+                <h1 class="page-title">{% if transaction %}Alterar transação{% else %}Nova transação{% endif %}</h1>
+                <p class="page-subtitle">{% if transaction %}Edite as informações da transação{% else %}Preencha os dados da nova transação{% endif %}</p>
             </div>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'transactions' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+    </div>
 
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
             <!-- Card do Formulário -->
-            <div class="card border-0 shadow-sm">
-                <div class="card-body px-4 pt-4 pb-4">
+            <div class="card">
+                <div class="card-body p-4">
                     <form method="post" enctype="multipart/form-data" novalidate>
                         {% csrf_token %}
                         <div class="row g-3">
