@@ -44,7 +44,9 @@ class Account(models.Model):
         ("IN", "Investimentos"),
     )
 
-    PAID_ONLY_TYPES = ("CC", "DN")
+    # Apenas o cartão de crédito considera transações ainda não pagas.
+    # Todos os demais tipos afetam o saldo somente quando pagos.
+    PAID_ONLY_TYPES = ("CC", "DN", "IN")
 
     objects = AccountQuerySet.as_manager()
 

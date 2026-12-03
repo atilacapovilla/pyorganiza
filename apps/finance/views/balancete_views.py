@@ -3,7 +3,7 @@ from datetime import date
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles import finders
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
@@ -41,8 +41,9 @@ def _get_period_totals(user, month, year):
             user=user,
             transaction_date__month=month,
             transaction_date__year=year,
-            is_paid=True,
         )
+        # Despesas entram pela data da compra, pagas ou nao.
+        .filter(Q(is_paid=True) | Q(category__category_type="despesa"))
         .exclude(category__category_type="transitoria")
         .values("category")
         .annotate(total=Sum("transaction_value"))

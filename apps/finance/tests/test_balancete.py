@@ -23,7 +23,7 @@ class BalanceteTests(BaseFinanceTestCase):
 
         self._create_transaction(
             value="300.00", type="D", category=food, is_paid=True,
-            description="Mercado",
+            description="Mercado", transaction_date=date(2026, 8, 10),
         )
         # transação fora do mês consultado não deve entrar
         self._create_transaction(
@@ -45,6 +45,16 @@ class BalanceteTests(BaseFinanceTestCase):
         self.assertEqual(response.context["total_investimentos_curr"], 0.0)
         self.assertEqual(response.context["saldo_curr"], -300.0)
 
+    def test_unpaid_expense_counts_in_purchase_month(self):
+        self._create_transaction(
+            value="80.00", type="D", is_paid=False,
+            transaction_date=date(2026, 8, 12),
+        )
+
+        response = self.client.get(self.url, {"month": 8, "year": 2026})
+
+        self.assertEqual(response.context["total_despesas_curr"], 80.0)
+
     def test_january_rolls_back_to_december_previous_year(self):
         self._create_transaction(value="100.00", type="D", is_paid=True)
         from apps.finance.models.transaction import Transaction
@@ -64,11 +74,11 @@ class BalanceteTests(BaseFinanceTestCase):
 
         self._create_transaction(
             value="1200.00", type="D", category=child, is_paid=True,
-            description="Aluguel agosto",
+            description="Aluguel agosto", transaction_date=date(2026, 8, 10),
         )
         self._create_transaction(
             value="100.00", type="D", category=self.expense_category, is_paid=True,
-            description="Outra despesa",
+            description="Outra despesa", transaction_date=date(2026, 8, 15),
         )
 
         response = self.client.get(self.url, {"month": 8, "year": 2026})

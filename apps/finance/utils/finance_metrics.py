@@ -12,9 +12,10 @@ def _get_month_totals(request, month, year):
         user=request.user,
         transaction_date__year=year,
         transaction_date__month=month,
-        is_paid=True,
     ).exclude(category__category_type="transitoria")
 
+    # Despesas entram pelo critério de competência: contam no mês da compra,
+    # independentemente de já terem sido pagas.
     expenses = (
         transactions.filter(category__category_type="despesa").aggregate(
             Sum("transaction_value")
@@ -22,10 +23,11 @@ def _get_month_totals(request, month, year):
         or 0
     )
 
+    # Receitas continuam entrando apenas quando efetivamente recebidas.
     incomes = (
-        transactions.filter(category__category_type="receita").aggregate(
-            Sum("transaction_value")
-        )["transaction_value__sum"]
+        transactions.filter(
+            category__category_type="receita", is_paid=True
+        ).aggregate(Sum("transaction_value"))["transaction_value__sum"]
         or 0
     )
 
@@ -139,12 +141,23 @@ def get_finance_accounts_balance(request):
         (card_other.get("total") or 0) for card_other in cards_other
     )
 
+    all_accounts = (
+        Account.objects.filter(user=request.user)
+        .order_by("type", "name")
+        .with_current_balance()
+    )
+    all_balance_total = sum(
+        account.computed_balance for account in all_accounts
+    )
+
     finance_accounts_balance = dict(
         accounts=accounts,
         accounts_other=accounts_other,
         cards_other=cards_other,
         cards_balance_total=cards_balance_total,
         balance_total=balance_total,
+        all_accounts=all_accounts,
+        all_balance_total=all_balance_total,
     )
     return finance_accounts_balance
 
@@ -211,15 +224,15 @@ def get_finance_method(request, month=None, year=None):
         user=request.user,
         transaction_date__year=year,
         transaction_date__month=month,
-        is_paid=True,
     ).exclude(category__category_type="transitoria")
 
     total_incomes = float(
-        transactions.filter(category__category_type="receita")
+        transactions.filter(category__category_type="receita", is_paid=True)
         .aggregate(Sum("transaction_value"))["transaction_value__sum"]
         or 0
     )
 
+    # Despesas do mês pela data da compra, pagas ou não.
     expenses_essentials = float(
         transactions.filter(
             category__category_type="despesa", category__metod_503020="50"
@@ -236,7 +249,9 @@ def get_finance_method(request, month=None, year=None):
 
     reserves = float(
         transactions.filter(
-            category__category_type="investimento", category__metod_503020="20"
+            category__category_type="investimento",
+            category__metod_503020="20",
+            is_paid=True,
         ).aggregate(Sum("transaction_value"))["transaction_value__sum"]
         or 0
     )
@@ -287,7 +302,6 @@ def _essential_expenses_breakdown(user, reference_date):
                 transaction_date__month=month,
                 category__category_type="despesa",
                 category__essential=True,
-                is_paid=True,
             ).aggregate(Sum("transaction_value"))["transaction_value__sum"]
             or Decimal("0")
         )
@@ -307,7 +321,7 @@ def _essential_expenses_breakdown(user, reference_date):
 
 def get_finance_indicators(user):
     """Reserva de emergência, patrimônio líquido e liquidez disponível."""
-    all_accounts = (
+    all_accounts = list(
         Account.objects.filter(user=user, active=True)
         .with_current_balance()
     )
@@ -324,23 +338,41 @@ def get_finance_indicators(user):
         if a.include_in_liquidity
     )
 
-    assets_value = sum(a.computed_balance for a in all_accounts)
+    # O cartão de crédito é um passivo: seu saldo já reflete as compras não
+    # pagas. Os demais tipos só entram no saldo quando pagos, por isso as
+    # pendências abaixo consideram apenas esses tipos.
+    asset_accounts = [a for a in all_accounts if a.type != "CT"]
+    liability_accounts = [a for a in all_accounts if a.type == "CT"]
+
+    assets_value = sum(
+        (a.computed_balance for a in asset_accounts), Decimal("0")
+    )
+    liabilities_value = -sum(
+        (a.computed_balance for a in liability_accounts), Decimal("0")
+    )
+
+    pending = Transaction.objects.filter(
+        user=user,
+        is_paid=False,
+        account__active=True,
+        account__type__in=Account.PAID_ONLY_TYPES,
+    )
 
     pending_receives = (
-        Transaction.objects.filter(
-            user=user, type="C", is_paid=False,
-        ).aggregate(Sum("transaction_value"))["transaction_value__sum"]
+        pending.filter(type="C").aggregate(Sum("transaction_value"))[
+            "transaction_value__sum"]
         or Decimal("0")
     )
 
     pending_pays = (
-        Transaction.objects.filter(
-            user=user, type="D", is_paid=False,
-        ).aggregate(Sum("transaction_value"))["transaction_value__sum"]
+        pending.filter(type="D").aggregate(Sum("transaction_value"))[
+            "transaction_value__sum"]
         or Decimal("0")
     )
 
-    net_worth = assets_value + pending_receives - pending_pays
+    net_worth = (
+        assets_value - liabilities_value + pending_receives - pending_pays
+    )
 
     essential_rows, essential_total, avg_essential = (
         _essential_expenses_breakdown(user, date.today())
@@ -357,6 +389,7 @@ def get_finance_indicators(user):
         essential_total=essential_total,
         net_worth=net_worth,
         assets_value=assets_value,
+        liabilities_value=liabilities_value,
         pending_receives=pending_receives,
         pending_pays=pending_pays,
         liquidity_value=liquidity_value,

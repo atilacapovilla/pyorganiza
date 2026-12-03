@@ -170,6 +170,23 @@ class NetWorthTests(BaseFinanceTestCase):
             Decimal("100.00") - Decimal("13500.00"),
         )
 
+    def test_unpaid_card_expense_is_not_double_counted(self):
+        card = self._create_account(name="Cartão", type="CT")
+        Transaction.objects.create(
+            user=self.user,
+            account=card,
+            category=self.expense_category,
+            transaction_value=Decimal("50.00"),
+            type="D",
+            is_paid=False,
+        )
+
+        indicators = get_finance_indicators(self.user)
+        self.assertEqual(indicators["assets_value"], Decimal("100.00"))
+        self.assertEqual(indicators["liabilities_value"], Decimal("50.00"))
+        self.assertEqual(indicators["pending_pays"], Decimal("0"))
+        self.assertEqual(indicators["net_worth"], Decimal("50.00"))
+
     def test_transfer_between_own_accounts_does_not_change_net_worth(self):
         savings = self._create_account(
             name="Poupanca", type="IN",

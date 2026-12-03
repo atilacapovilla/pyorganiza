@@ -119,6 +119,10 @@
                                 <strong class="text-success">R$ {{ finance_indicators.assets_value|floatformat:2 }}</strong>
                             </div>
                             <div class="d-flex justify-content-between mt-2">
+                                <span class="text-secondary">Dívidas (cartões)</span>
+                                <strong class="text-danger">R$ {{ finance_indicators.liabilities_value|floatformat:2 }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
                                 <span class="text-secondary">A receber</span>
                                 <strong class="text-primary">R$ {{ finance_indicators.pending_receives|floatformat:2 }}</strong>
                             </div>

@@ -80,6 +80,43 @@ class ExtratoTests(BaseFinanceTestCase):
         rows = response.context["extrato_rows"]
         self.assertEqual(len(rows), 1)
 
+    def test_extrato_counts_unpaid_card_transactions(self):
+        card = self._create_account(name="Cartão", type="CT")
+        self._create_transaction(
+            value="30.00", type="D", account=card, is_paid=False,
+            transaction_date=date(2026, 8, 5),
+            due_date=date(2026, 9, 10),
+        )
+
+        response = self.client.get(
+            reverse("extrato"),
+            {
+                "account": card.pk,
+                "start_date": "2026-08-01",
+                "end_date": "2026-08-31",
+            },
+        )
+
+        rows = response.context["extrato_rows"]
+        self.assertEqual(rows[0]["running_balance"], Decimal("-30.00"))
+        self.assertEqual(response.context["saldo_final"], Decimal("-30.00"))
+
+    def test_extrato_ignores_unpaid_non_card_transactions(self):
+        self._create_transaction(
+            value="30.00", type="D", is_paid=False,
+            transaction_date=date(2026, 8, 5),
+            due_date=date(2026, 9, 10),
+        )
+
+        response = self.client.get(
+            reverse("extrato"),
+            {"start_date": "2026-08-01", "end_date": "2026-08-31"},
+        )
+
+        rows = response.context["extrato_rows"]
+        self.assertIsNone(rows[0]["running_balance"])
+        self.assertEqual(response.context["saldo_final"], Decimal("100.00"))
+
     def test_extrato_pdf_returns_pdf(self):
         response = self.client.get(
             reverse("extrato-pdf"),
@@ -102,6 +139,24 @@ class DashboardTests(BaseFinanceTestCase):
 
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
+
+    def test_saldo_das_contas_lists_all_account_types(self):
+        self._create_account(name="Cartão", type="CT")
+        self._create_account(name="CDB", type="IN", opening_balance="500.00")
+
+        response = self.client.get(reverse("dashboard"))
+
+        accounts = response.context["finance_accounts_balance"]["all_accounts"]
+        self.assertEqual(
+            {account.name for account in accounts},
+            {"Corrente", "Cartão", "CDB"},
+        )
+        self.assertEqual(
+            response.context["finance_accounts_balance"]["all_balance_total"],
+            Decimal("600.00"),
+        )
+        self.assertContains(response, "Cartão")
+        self.assertContains(response, "CDB")
 
 
 class InstallmentTests(BaseFinanceTestCase):

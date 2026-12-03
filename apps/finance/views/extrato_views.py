@@ -2,7 +2,6 @@ from datetime import date, datetime
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles import finders
-from django.db.models import Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
@@ -33,10 +32,14 @@ def _parse_params(request):
 
 
 def _get_extrato_data(user, start_date, end_date, account_id, status, today):
-    transactions = Transaction.objects.filter(
-        user=user,
-        transaction_date__range=[start_date, end_date],
-    ).order_by("transaction_date", "due_date")
+    transactions = (
+        Transaction.objects.filter(
+            user=user,
+            transaction_date__range=[start_date, end_date],
+        )
+        .select_related("account")
+        .order_by("transaction_date", "due_date")
+    )
 
     if account_id:
         transactions = transactions.filter(account__id=account_id)
@@ -53,14 +56,30 @@ def _get_extrato_data(user, start_date, end_date, account_id, status, today):
     else:
         status_label = "Todas"
 
-    paid_transactions = transactions.filter(is_paid=True)
+    def _affects_balance(transaction):
+        return (
+            transaction.is_paid
+            or transaction.account.type not in Account.PAID_ONLY_TYPES
+        )
 
-    total_creditos = paid_transactions.filter(type="C").aggregate(
-        total=Sum("transaction_value")
-    )["total"] or 0
-    total_debitos = paid_transactions.filter(type="D").aggregate(
-        total=Sum("transaction_value")
-    )["total"] or 0
+    balance_transactions = [t for t in transactions if _affects_balance(t)]
+
+    total_creditos = sum(
+        (
+            t.transaction_value
+            for t in balance_transactions
+            if t.type == "C"
+        ),
+        0,
+    )
+    total_debitos = sum(
+        (
+            t.transaction_value
+            for t in balance_transactions
+            if t.type == "D"
+        ),
+        0,
+    )
 
     if account_id:
         account = get_object_or_404(Account, pk=account_id, user=user)
@@ -73,7 +92,7 @@ def _get_extrato_data(user, start_date, end_date, account_id, status, today):
     running_balance = opening_balance
     extrato_rows = []
     for t in transactions:
-        if t.is_paid:
+        if _affects_balance(t):
             if t.type == "C":
                 running_balance += t.transaction_value
             else:

@@ -46,6 +46,21 @@ class CurrentBalanceTests(BaseFinanceTestCase):
         account = Account.objects.get(pk=card.pk)
         self.assertEqual(account.current_balance, Decimal("-30.00"))
 
+    def test_investment_account_counts_only_paid_transactions(self):
+        investment = self._create_account(name="CDB", type="IN")
+        self._create_transaction(
+            value="100.00", type="D", account=investment, is_paid=False
+        )
+
+        account = Account.objects.get(pk=investment.pk)
+        self.assertEqual(account.current_balance, Decimal("0.00"))
+
+        self._create_transaction(
+            value="40.00", type="D", account=investment, is_paid=True
+        )
+        account = Account.objects.get(pk=investment.pk)
+        self.assertEqual(account.current_balance, Decimal("-40.00"))
+
     def test_annotated_queryset_matches_property(self):
         card = self._create_account(name="Cartão", type="CT")
         self._create_transaction(value="50.00", type="C", is_paid=True)

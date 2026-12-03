@@ -69,8 +69,9 @@ apps/finance/
 | `active` | Boolean | Conta ativa |
 
 **Regra única de saldo** (`current_balance`, fonte de verdade no model):
-- **CC/DN**: apenas transações **pagas** contam → `opening_balance + ΣC − ΣD`.
-- **CT/IN**: todas as transações contam.
+- **CT (Cartão de Crédito)**: todas as transações contam, pagas ou não.
+- **CC/DN/IN**: apenas transações **pagas** contam → `opening_balance + ΣC − ΣD` sobre as pagas.
+- O extrato segue a mesma regra por tipo de conta.
 - Em listas, use `Account.objects.with_current_balance()` (1 query para todas as contas, disponível como `computed_balance`). A property `current_balance` reutiliza o valor anotado quando presente.
 
 ### `Category`
@@ -95,6 +96,9 @@ Conciliação OFX: `bank_fit_id` (dedup), `status ∈ {pending, matched, ignored
 - **Transferência** (`transfer/`): cria par D (origem) + C (destino), ambos `is_paid=True`, dentro de `transaction.atomic`. Origem ≠ destino validada no form. Categoria deve ser filha (`parent__isnull=False`).
 - **Pagamento de cartão** (`cards_payment`): marca como pagas as compras **não pagas** do vencimento informado e cria par "Pagamento Cartão de Crédito" (D na conta débito, C no cartão).
 - **Balancete**: mês consultado vs mês anterior (janeiro volta para dezembro do ano anterior). Árvore agrega valores dos filhos nos pais.
+- **Despesas nos indicadores**: dashboard, gráficos, método 50/30/20, reserva (média de despesas essenciais) e balancete consideram as despesas pela `transaction_date` (data da compra), pagas ou não. Receitas e investimentos continuam entrando apenas quando `is_paid=True`.
+- **Saldo das contas (dashboard)**: exibe todas as contas do usuário (CC, DN, CT e IN); o total é a soma líquida de todas, incluindo a dívida do cartão.
+- **Patrimônio líquido**: ativos (CC/DN/IN) − dívidas de cartão + pendências de contas que só entram no saldo quando pagas, sem dupla contagem.
 - **Planejamento**: definido por categoria folha; consulta compara planejado × realizado com semáforo (% ≤80 verde / ≤100 amarelo / >100 vermelho para despesas; invertido para receitas/investimentos).
 - **Isolamento multiusuário**: todos os querysets filtram por `request.user`; os forms recebem o usuário e nunca expõem objetos de terceiros.
 
